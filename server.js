@@ -528,7 +528,7 @@ function pingClients() {
 		if (players[i].id) {
 			pings[players[i].id] = { time: Date.now(), ping: 0 };
 			//console.log('Ping? '+ players[i].id); log filler	
-			game.sockets[players[i].id].emit(proto.MSG_PING);
+			game.sockets.get(players[i].id).emit(proto.MSG_PING);
 		}
 	}
 
