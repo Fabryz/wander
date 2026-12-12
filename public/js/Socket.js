@@ -1,7 +1,6 @@
 var Socket = function(game, namespace) {
 	this.namespace = namespace || 'game';
-	this.url = window.location.hostname +'/'+ this.namespace;
-	this.socket = new io.connect('http://'+ this.url);
+	this.socket = io('/'+ this.namespace);
 	
 	if (game) {
 		game.debug('Connecting...');
