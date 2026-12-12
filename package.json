@@ -3,12 +3,12 @@
   "description": "An HTML5 Canvas + Node.js + WebSockets multiplayer game",
   "version": "0.5.0",
   "scripts": {
-    "start": "server.js"
+    "start": "node server.js"
   },
   "subdomain": "wander",
   "author": "Fabrizio Codello",
   "engines": {
-    "node": "v14.15.x"
+    "node": ">=22"
   },
   "dependencies": {
     "express": "^4.22.3",

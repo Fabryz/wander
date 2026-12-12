@@ -5,7 +5,6 @@ var http = require('http'),
 	path = require('path'),
     favicon = require('serve-favicon'),
 	express = require('express'),
-	server = require('http').createServer(express);
     morgan = require('morgan'),
     Player = require('./public/js/Player.js').Player,
     loadMap = require('./public/js/Map.js').loadMap,
@@ -25,7 +24,7 @@ var serverInfo = {
 	name: "Illusory One",
 	desc: "Test server #001",
 	ip: "localhost",
-	port: process.env.PORT,
+	port: process.env.PORT || 8080,
 	url: "http://www.serverURL.com",
 	admin: "Fabryz",
 	email: "admin@server.com", //TODO: obfuscate?
@@ -77,7 +76,8 @@ function getMemUsed() {
 	return memUsed +'MB';
 }
 
-var app = express();
+var app = express(),
+	server = http.createServer(app);
 
 app.use(morgan(':remote-addr - :method :url HTTP/:http-version :status :res[content-length] - :response-time ms'));
 app.use(express.static(__dirname + '/public'));
@@ -108,7 +108,7 @@ app.get('/status', function(req, res) {
     console.log('Memory: '+ memUsed +' used, Uptime: '+ uptime +', total players: '+ totPlayers);
 });
 
-app.listen(serverInfo.port);
+server.listen(serverInfo.port);
 
 serverInfo.ip = serverInfo.ip;
 serverInfo.port = serverInfo.port; //actual server port
@@ -132,12 +132,10 @@ function newPlayer(client) {
 	sendServerInfo(client);
 	sendServerConfig(client);
 	
-	p = new Player(client.id, serverConfig.spawnX * serverConfig.tileWidth, serverConfig.spawnY * serverConfig.tileHeight);
+	var p = new Player(client.id, serverConfig.spawnX * serverConfig.tileWidth, serverConfig.spawnY * serverConfig.tileHeight);
 	players.push(p);
 	
-	client.set('id', client.id, function () {
-    	client.emit(proto.MSG_JOIN, { player: p });
-    });	
+	client.emit(proto.MSG_JOIN, { player: p });
 	client.broadcast.emit(proto.MSG_NEWPLAYER, { player: p }); //send event to all BUT not the current client
 	
 	console.log('+ New player: '+ p.nick);
@@ -326,7 +324,7 @@ function isUniqueNick(id, nick) { //TODO reuse on login
 	return true;
 }
 
-var io = require('socket.io')(),
+var io = require('socket.io')(server),
 	players = [],
 	totPlayers = 0,
 	statusLurkers = 0,
@@ -349,8 +347,7 @@ var io = require('socket.io')(),
 var game = io
 	.of('/game')
 	.on('connection', function(client) {	
-	var address = client.handshake.address;
-	console.log('+ New connection from ' + address.address);
+	console.log('+ New connection from ' + client.handshake.address);
 		
 	newPlayer(client);	
 	sendPlayerList(client);	
